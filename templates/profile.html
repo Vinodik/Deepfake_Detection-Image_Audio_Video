@@ -1,0 +1,121 @@
+{% extends "base.html" %}
+
+{% block title %}Analyst Profile | Sentient Shield{% endblock %}
+{% block page_title %}Forensic Investigator Profile{% endblock %}
+
+{% block content %}
+<div style="display: grid; grid-template-columns: 1fr 2fr; gap: 28px;">
+  
+  <!-- Left Profile Identity Card -->
+  <div class="glass-panel" style="padding: 30px; text-align: center; height: fit-content;">
+    
+    <div style="width: 90px; height: 90px; border-radius: 50%; background: linear-gradient(135deg, var(--accent-cyan), var(--accent-purple)); display: flex; align-items: center; justify-content: center; font-size: 38px; font-weight: 800; color: #fff; margin: 0 auto 18px; border: 3px solid var(--accent-cyan); box-shadow: var(--glow-cyan);">
+      {{ user.username[:1].upper() }}
+    </div>
+
+    <h2 style="font-size: 21px; font-weight: 800; margin-bottom: 4px;">{{ user.full_name or user.username }}</h2>
+    <div class="mono-font" style="font-size: 13px; color: var(--accent-cyan); margin-bottom: 12px;">@{{ user.username }}</div>
+
+    <div style="display: inline-block; padding: 4px 14px; border-radius: 99px; background: rgba(0, 242, 254, 0.1); border: 1px solid rgba(0, 242, 254, 0.3); font-size: 12px; font-weight: 600; color: var(--accent-cyan); margin-bottom: 22px;">
+      <i class="bi bi-shield-lock-fill"></i> {{ user.role or 'Senior Forensic Investigator' }}
+    </div>
+
+    <p style="font-size: 13px; color: var(--text-muted); line-height: 1.6; margin-bottom: 24px; text-align: left; background: rgba(10, 14, 28, 0.5); padding: 14px; border-radius: 10px; border: 1px solid var(--border-subtle);">
+      {{ user.bio or 'Specialist in multi-modal deepfake forensics, face-swap artifact reconstruction, and acoustic synthetic vocoder detection.' }}
+    </p>
+
+    <!-- Mini Stats -->
+    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px; border-top: 1px solid var(--border-subtle); padding-top: 20px; text-align: center;">
+      <div>
+        <div style="font-size: 11px; text-transform: uppercase; color: var(--text-dim); font-weight: 700;">Scans Performed</div>
+        <div style="font-size: 20px; font-weight: 800; color: var(--accent-cyan); margin-top: 4px;">{{ stats.total_scans }}</div>
+      </div>
+      <div>
+        <div style="font-size: 11px; text-transform: uppercase; color: var(--text-dim); font-weight: 700;">Deepfakes Flagged</div>
+        <div style="font-size: 20px; font-weight: 800; color: var(--accent-rose); margin-top: 4px;">{{ stats.fake_scans }}</div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Right Edit Form & Security -->
+  <div>
+    
+    <!-- Profile Edit Form -->
+    <div class="glass-panel" style="padding: 28px; margin-bottom: 28px;">
+      <h3 style="font-size: 18px; font-weight: 700; margin-bottom: 6px;">Update Personal Details</h3>
+      <p style="font-size: 13px; color: var(--text-muted); margin-bottom: 22px;">Update email, mobile number, and investigator bio in SQLite database</p>
+
+      <form id="profile-edit-form">
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 18px;">
+          <div class="form-group">
+            <label class="form-label" for="prof-username">Forensic Handle</label>
+            <input type="text" id="prof-username" class="form-control" value="{{ user.username }}" disabled style="opacity: 0.6; cursor: not-allowed;">
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="full_name">Full Name</label>
+            <input type="text" id="full_name" name="full_name" class="form-control" value="{{ user.full_name or '' }}" placeholder="e.g. John Doe">
+          </div>
+        </div>
+
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 18px;">
+          <div class="form-group">
+            <label class="form-label" for="email">Official Email</label>
+            <input type="email" id="email" name="email" class="form-control" value="{{ user.email }}" required>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="mob">Mobile Number (10 Digits)</label>
+            <input type="tel" id="mob" name="mob" class="form-control" value="{{ user.mob }}" pattern="[0-9]{10}" maxlength="10" required>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="bio">Professional Forensic Bio</label>
+          <textarea id="bio" name="bio" class="form-control" rows="3" placeholder="Describe your forensic focus and credentials...">{{ user.bio or '' }}</textarea>
+        </div>
+
+        <div style="text-align: right;">
+          <button type="submit" class="btn btn-primary">
+            <i class="bi bi-save"></i> Save Profile Details
+          </button>
+        </div>
+      </form>
+    </div>
+
+    <!-- Security & Password Change -->
+    <div class="glass-panel" style="padding: 28px;">
+      <h3 style="font-size: 18px; font-weight: 700; margin-bottom: 6px;">Security & Password Management</h3>
+      <p style="font-size: 13px; color: var(--text-muted); margin-bottom: 22px;">Update your database credentials</p>
+
+      <form id="password-change-form">
+        <div class="form-group">
+          <label class="form-label" for="old_password">Current Password</label>
+          <input type="password" id="old_password" name="old_password" class="form-control" placeholder="••••••••" required>
+        </div>
+
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 18px;">
+          <div class="form-group">
+            <label class="form-label" for="new_password">New Password</label>
+            <input type="password" id="new_password" name="new_password" class="form-control" placeholder="••••••••" required>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="confirm_password">Confirm New Password</label>
+            <input type="password" id="confirm_password" name="confirm_password" class="form-control" placeholder="••••••••" required>
+          </div>
+        </div>
+
+        <div style="text-align: right;">
+          <button type="submit" class="btn btn-secondary" style="border-color: rgba(0, 242, 254, 0.4); color: var(--accent-cyan);">
+            <i class="bi bi-key-fill"></i> Update Password
+          </button>
+        </div>
+      </form>
+    </div>
+
+  </div>
+
+</div>
+{% endblock %}

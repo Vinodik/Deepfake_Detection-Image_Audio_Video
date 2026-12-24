@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+
+{% block title %}Sign In | Sentient Shield Deepfake Detection{% endblock %}
+
+{% block public_content %}
+<div class="auth-wrapper">
+  <div class="auth-card glass-panel">
+    
+    <div class="auth-header">
+      <div class="brand-icon">
+        <i class="bi bi-shield-lock-fill"></i>
+      </div>
+      <h2 class="auth-title">Access Sentinel Terminal</h2>
+      <p class="auth-desc">Multi-Modal AI Deepfake Forensic Authentication Portal</p>
+    </div>
+
+    <!-- Quick Demo Access Bar -->
+    <div class="quick-demo-fill">
+      <div>
+        <div style="font-size: 11.5px; font-weight: 700; color: var(--accent-cyan);">QUICK DEMO CREDENTIALS</div>
+        <div style="font-size: 12px; color: var(--text-muted);">Pre-configured in database</div>
+      </div>
+      <div style="display: flex; gap: 8px;">
+        <button type="button" class="btn btn-secondary btn-sm" style="padding: 4px 10px; font-size: 11px;" onclick="fillDemo('admin', 'admin')">
+          admin / admin
+        </button>
+      </div>
+    </div>
+
+    <form method="POST" action="{{ url_for('login') }}">
+      <div class="form-group">
+        <label class="form-label" for="username">Username or Forensic ID</label>
+        <div style="position: relative;">
+          <input type="text" id="username" name="username" class="form-control" placeholder="e.g. admin" required autocomplete="username">
+          <i class="bi bi-person" style="position: absolute; right: 14px; top: 12px; color: var(--text-dim);"></i>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="password">Security Password</label>
+        <div style="position: relative;">
+          <input type="password" id="password" name="password" class="form-control" placeholder="••••••••" required autocomplete="current-password">
+          <i class="bi bi-key" style="position: absolute; right: 14px; top: 12px; color: var(--text-dim);"></i>
+        </div>
+      </div>
+
+      <button type="submit" class="btn btn-primary" style="width: 100%; padding: 13px; margin-top: 10px; font-size: 15px;">
+        <i class="bi bi-box-arrow-in-right"></i>
+        <span>Authenticate & Launch Console</span>
+      </button>
+    </form>
+
+    <div style="text-align: center; margin-top: 26px; font-size: 13.5px; color: var(--text-muted);">
+      Don't have an investigator account? 
+      <a href="{{ url_for('signup') }}" style="color: var(--accent-cyan); text-decoration: none; font-weight: 600;">Create Registration</a>
+    </div>
+
+    <div style="margin-top: 28px; padding-top: 18px; border-top: 1px solid var(--border-subtle); display: flex; justify-content: space-between; font-size: 11.5px; color: var(--text-dim);">
+      <span><i class="bi bi-shield-shaded"></i> SQLite multiD.db Linked</span>
+      <span>Engine: Google Gemini Multimodal AI</span>
+    </div>
+
+  </div>
+</div>
+
+<script>
+function fillDemo(u, p) {
+  document.getElementById('username').value = u;
+  document.getElementById('password').value = p;
+}
+</script>
+{% endblock %}

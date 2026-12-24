@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+
+{% block title %}Investigator Registration | Sentient Shield{% endblock %}
+
+{% block public_content %}
+<div class="auth-wrapper">
+  <div class="auth-card glass-panel" style="max-width: 520px;">
+    
+    <div class="auth-header">
+      <div class="brand-icon">
+        <i class="bi bi-person-plus-fill"></i>
+      </div>
+      <h2 class="auth-title">Create Analyst Account</h2>
+      <p class="auth-desc">Register new credentials in SQLite multiD.db user database</p>
+    </div>
+
+    <form method="POST" action="{{ url_for('signup') }}">
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px;">
+        <div class="form-group">
+          <label class="form-label" for="username">Username *</label>
+          <input type="text" id="username" name="username" class="form-control" placeholder="e.g. jdoe_analyst" required>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="full_name">Full Name</label>
+          <input type="text" id="full_name" name="full_name" class="form-control" placeholder="e.g. John Doe">
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="email">Official Email *</label>
+        <input type="email" id="email" name="email" class="form-control" placeholder="analyst@forensics.org" required>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="mob">Mobile Number (10 Digits) *</label>
+        <input type="tel" id="mob" name="mob" class="form-control" placeholder="9890989088" pattern="[0-9]{10}" maxlength="10" required>
+        <small style="font-size: 11px; color: var(--text-dim); margin-top: 4px; display: block;">Must be exactly 10 digits as required by database schema.</small>
+      </div>
+
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px;">
+        <div class="form-group">
+          <label class="form-label" for="password">Password *</label>
+          <input type="password" id="password" name="password" class="form-control" placeholder="••••••••" required>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="confirm_password">Confirm Password *</label>
+          <input type="password" id="confirm_password" name="confirm_password" class="form-control" placeholder="••••••••" required>
+        </div>
+      </div>
+
+      <button type="submit" class="btn btn-primary" style="width: 100%; padding: 13px; margin-top: 10px; font-size: 15px;">
+        <i class="bi bi-shield-check"></i>
+        <span>Register & Initialize Profile</span>
+      </button>
+    </form>
+
+    <div style="text-align: center; margin-top: 24px; font-size: 13.5px; color: var(--text-muted);">
+      Already have an account? 
+      <a href="{{ url_for('login') }}" style="color: var(--accent-cyan); text-decoration: none; font-weight: 600;">Sign In Here</a>
+    </div>
+
+  </div>
+</div>
+{% endblock %}

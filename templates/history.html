@@ -1,0 +1,228 @@
+{% extends "base.html" %}
+
+{% block title %}Scan Audit Logs | Sentient Shield{% endblock %}
+{% block page_title %}Forensic Scan Audit Logs{% endblock %}
+
+{% block content %}
+<div class="glass-panel" style="padding: 26px;">
+  
+  <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px; flex-wrap: wrap; gap: 16px;">
+    <div>
+      <h2 style="font-size: 19px; font-weight: 700;">Audit & Verification Registry</h2>
+      <p style="font-size: 13px; color: var(--text-muted);">Historical logs of media verified by Sentient Shield engines</p>
+    </div>
+
+    {% if scans %}
+    <button type="button" id="clear-all-history-btn" class="btn btn-secondary btn-sm" onclick="openClearModal()" style="color: var(--accent-rose); border-color: rgba(255, 0, 85, 0.4); display: flex; align-items: center; gap: 8px;">
+      <i class="bi bi-trash3"></i> <span>Clear Audit Logs</span>
+    </button>
+    {% endif %}
+  </div>
+
+  <!-- Filter Controls -->
+  <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; flex-wrap: wrap; gap: 14px; background: rgba(10, 14, 28, 0.5); padding: 12px 16px; border-radius: 12px; border: 1px solid var(--border-subtle);">
+    
+    <!-- Modality Filters -->
+    <div style="display: flex; align-items: center; gap: 8px;">
+      <span style="font-size: 11px; text-transform: uppercase; color: var(--text-dim); font-weight: 700;">Media:</span>
+      <a href="{{ url_for('history', mode='all', verdict=current_verdict) }}" class="btn btn-sm {% if current_mode == 'all' %}btn-primary{% else %}btn-secondary{% endif %}" style="padding: 4px 12px; font-size: 12px;">All</a>
+      <a href="{{ url_for('history', mode='image', verdict=current_verdict) }}" class="btn btn-sm {% if current_mode == 'image' %}btn-primary{% else %}btn-secondary{% endif %}" style="padding: 4px 12px; font-size: 12px;"><i class="bi bi-image"></i> Images</a>
+      <a href="{{ url_for('history', mode='audio', verdict=current_verdict) }}" class="btn btn-sm {% if current_mode == 'audio' %}btn-primary{% else %}btn-secondary{% endif %}" style="padding: 4px 12px; font-size: 12px;"><i class="bi bi-mic"></i> Audio</a>
+      <a href="{{ url_for('history', mode='video', verdict=current_verdict) }}" class="btn btn-sm {% if current_mode == 'video' %}btn-primary{% else %}btn-secondary{% endif %}" style="padding: 4px 12px; font-size: 12px;"><i class="bi bi-camera-video"></i> Video</a>
+    </div>
+
+    <!-- Verdict Filters -->
+    <div style="display: flex; align-items: center; gap: 8px;">
+      <span style="font-size: 11px; text-transform: uppercase; color: var(--text-dim); font-weight: 700;">Status:</span>
+      <a href="{{ url_for('history', mode=current_mode, verdict='all') }}" class="btn btn-sm {% if current_verdict == 'all' %}btn-primary{% else %}btn-secondary{% endif %}" style="padding: 4px 12px; font-size: 12px;">All</a>
+      <a href="{{ url_for('history', mode=current_mode, verdict='AUTHENTIC') }}" class="btn btn-sm {% if current_verdict == 'AUTHENTIC' %}btn-primary{% else %}btn-secondary{% endif %}" style="padding: 4px 12px; font-size: 12px; color: var(--accent-emerald);">Authentic</a>
+      <a href="{{ url_for('history', mode=current_mode, verdict='DEEPFAKE') }}" class="btn btn-sm {% if current_verdict == 'DEEPFAKE' %}btn-primary{% else %}btn-secondary{% endif %}" style="padding: 4px 12px; font-size: 12px; color: var(--accent-rose);">Deepfake</a>
+    </div>
+
+  </div>
+
+  <!-- History Table -->
+  {% if scans %}
+  <div style="overflow-x: auto;">
+    <table class="metrics-table">
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Preview</th>
+          <th>Media Type</th>
+          <th>File Name</th>
+          <th>Verdict</th>
+          <th>Confidence</th>
+          <th>File Size</th>
+          <th>Timestamp</th>
+          <th>Action</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for scan in scans %}
+        <tr id="scan-row-{{ scan.id }}" style="transition: all 0.3s ease;">
+          <td class="mono-font" style="color: var(--text-dim);">#{{ scan.id }}</td>
+          <td>
+            {% if scan.thumbnail_url %}
+              <img src="{{ scan.thumbnail_url }}" alt="Thumb" style="width: 44px; height: 44px; object-fit: cover; border-radius: 6px; border: 1px solid var(--border-subtle);" />
+            {% else %}
+              <div style="width: 44px; height: 44px; background: rgba(255,255,255,0.05); border-radius: 6px; display: flex; align-items: center; justify-content: center; color: var(--text-dim);">
+                <i class="bi bi-file-earmark-medical"></i>
+              </div>
+            {% endif %}
+          </td>
+          <td>
+            {% if scan.media_type == 'image' %}
+              <span style="color: var(--accent-cyan); font-weight: 600;"><i class="bi bi-image"></i> IMAGE</span>
+            {% elif scan.media_type == 'audio' %}
+              <span style="color: var(--accent-neon-violet); font-weight: 600;"><i class="bi bi-mic"></i> AUDIO</span>
+            {% else %}
+              <span style="color: var(--accent-emerald); font-weight: 600;"><i class="bi bi-camera-video"></i> VIDEO</span>
+            {% endif %}
+          </td>
+          <td class="mono-font" style="font-weight: 600; max-width: 220px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">
+            {{ scan.filename }}
+          </td>
+          <td>
+            {% if scan.verdict == 'DEEPFAKE' %}
+              <span style="background: rgba(255, 0, 85, 0.15); color: var(--accent-rose); border: 1px solid rgba(255, 0, 85, 0.3); padding: 4px 10px; border-radius: 99px; font-size: 11px; font-weight: 700;">
+                <i class="bi bi-shield-x"></i> DEEPFAKE
+              </span>
+            {% else %}
+              <span style="background: rgba(0, 230, 118, 0.15); color: var(--accent-emerald); border: 1px solid rgba(0, 230, 118, 0.3); padding: 4px 10px; border-radius: 99px; font-size: 11px; font-weight: 700;">
+                <i class="bi bi-shield-check"></i> AUTHENTIC
+              </span>
+            {% endif %}
+          </td>
+          <td class="mono-font" style="font-weight: 700; color: #fff;">{{ scan.confidence }}%</td>
+          <td class="mono-font" style="color: var(--text-muted);">{{ scan.file_size }}</td>
+          <td style="color: var(--text-dim); font-size: 12px;">{{ scan.created_at }}</td>
+          <td>
+            <form action="{{ url_for('api_delete_scan', scan_id=scan.id) }}" method="POST" style="margin: 0; display: inline;" onsubmit="return handleDeleteRow(event, this, {{ scan.id }});">
+              <button type="submit" class="btn btn-secondary btn-sm" style="padding: 6px 10px; font-size: 12px; color: var(--accent-rose); border-color: rgba(255, 0, 85, 0.25);" title="Delete Log">
+                <i class="bi bi-trash"></i>
+              </button>
+            </form>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div style="text-align: center; padding: 60px 20px; color: var(--text-muted);">
+    <i class="bi bi-folder-x" style="font-size: 44px; display: block; margin-bottom: 14px;"></i>
+    No inspection records found in the audit registry.
+    <div style="margin-top: 18px;">
+      <a href="{{ url_for('detect') }}" class="btn btn-primary btn-sm">Launch New Scan</a>
+    </div>
+  </div>
+  {% endif %}
+
+</div>
+
+<!-- Custom Confirmation Modal for Clear All -->
+<div id="clearHistoryModal" style="display: none; position: fixed; inset: 0; background: rgba(7, 9, 19, 0.85); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); z-index: 99999; align-items: center; justify-content: center;">
+  <div class="glass-panel" style="max-width: 440px; width: 90%; padding: 32px; text-align: center; border-color: rgba(255, 0, 85, 0.4); box-shadow: 0 0 35px rgba(255, 0, 85, 0.3);">
+    <div style="width: 58px; height: 58px; border-radius: 50%; background: rgba(255, 0, 85, 0.15); color: var(--accent-rose); font-size: 28px; display: flex; align-items: center; justify-content: center; margin: 0 auto 16px; border: 1px solid rgba(255, 0, 85, 0.3);">
+      <i class="bi bi-exclamation-triangle-fill"></i>
+    </div>
+    <h3 style="font-size: 20px; font-weight: 800; margin-bottom: 8px;">Clear All Audit Logs?</h3>
+    <p style="font-size: 13.5px; color: var(--text-muted); margin-bottom: 26px; line-height: 1.5;">
+      This action will permanently delete all scan records and thumbnails from the database. This cannot be undone.
+    </p>
+    <div style="display: flex; gap: 12px; justify-content: center;">
+      <button type="button" class="btn btn-secondary" onclick="closeClearModal()" style="padding: 10px 20px;">
+        Cancel
+      </button>
+      <form action="{{ url_for('api_clear_history') }}" method="POST" style="margin: 0;" onsubmit="return handleClearSubmit(event);">
+        <button type="submit" id="modal-confirm-clear-btn" class="btn btn-danger" style="padding: 10px 22px;">
+          <i class="bi bi-trash3-fill"></i> Permanently Clear All
+        </button>
+      </form>
+    </div>
+  </div>
+</div>
+
+<script>
+function openClearModal() {
+  const modal = document.getElementById('clearHistoryModal');
+  if (modal) modal.style.display = 'flex';
+}
+
+function closeClearModal() {
+  const modal = document.getElementById('clearHistoryModal');
+  if (modal) modal.style.display = 'none';
+}
+
+// Close modal when clicking outside
+window.addEventListener('click', (e) => {
+  const modal = document.getElementById('clearHistoryModal');
+  if (e.target === modal) closeClearModal();
+});
+
+// AJAX Single Row Delete with Instant Smooth Fade
+async function handleDeleteRow(event, form, scanId) {
+  event.preventDefault();
+  const row = document.getElementById(`scan-row-${scanId}`);
+  if (row) {
+    row.style.opacity = '0.3';
+    row.style.pointerEvents = 'none';
+  }
+  
+  try {
+    const res = await fetch(`/api/history/delete/${scanId}`, {
+      method: 'POST',
+      headers: { 'X-Requested-With': 'XMLHttpRequest' }
+    });
+    const data = await res.json();
+    if (data.success) {
+      if (row) {
+        row.style.transform = 'translateX(40px)';
+        row.style.opacity = '0';
+        setTimeout(() => {
+          row.remove();
+          // If no rows left, reload to show empty state
+          const remainingRows = document.querySelectorAll('tbody tr');
+          if (remainingRows.length === 0) location.reload();
+        }, 280);
+      }
+      showToast('Scan record deleted successfully.', 'info');
+      return false;
+    }
+  } catch (err) {
+    // If fetch failed, fallback to native form submission
+    form.submit();
+  }
+  return false;
+}
+
+// AJAX Clear All with Progress Feedback
+async function handleClearSubmit(event) {
+  event.preventDefault();
+  const btn = document.getElementById('modal-confirm-clear-btn');
+  if (btn) {
+    btn.disabled = true;
+    btn.innerHTML = '<i class="bi bi-hourglass-split"></i> Clearing...';
+  }
+  
+  try {
+    const res = await fetch('/api/history/clear', {
+      method: 'POST',
+      headers: { 'X-Requested-With': 'XMLHttpRequest' }
+    });
+    const data = await res.json();
+    if (data.success) {
+      closeClearModal();
+      showToast('All audit logs cleared successfully.', 'success');
+      setTimeout(() => location.reload(), 400);
+      return false;
+    }
+  } catch (err) {
+    // Fallback to normal form submit
+    event.target.submit();
+  }
+  return false;
+}
+</script>
+{% endblock %}

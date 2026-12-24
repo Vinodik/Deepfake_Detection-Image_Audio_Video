@@ -1,0 +1,251 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard | Sentient Shield Intelligence{% endblock %}
+{% block page_title %}Forensic Command Center{% endblock %}
+
+{% block content %}
+<!-- Metrics Grid -->
+<div class="metrics-grid">
+  
+  <div class="metric-card glass-panel">
+    <div class="metric-icon-box metric-icon-cyan">
+      <i class="bi bi-search"></i>
+    </div>
+    <div class="metric-data">
+      <div class="metric-label">Total Forensic Scans</div>
+      <div class="metric-value">{{ stats.total_scans }}</div>
+    </div>
+  </div>
+
+  <div class="metric-card glass-panel">
+    <div class="metric-icon-box metric-icon-rose">
+      <i class="bi bi-shield-x"></i>
+    </div>
+    <div class="metric-data">
+      <div class="metric-label">Deepfakes Flagged</div>
+      <div class="metric-value" style="color: var(--accent-rose);">{{ stats.fake_scans }}</div>
+    </div>
+  </div>
+
+  <div class="metric-card glass-panel">
+    <div class="metric-icon-box metric-icon-emerald">
+      <i class="bi bi-shield-check"></i>
+    </div>
+    <div class="metric-data">
+      <div class="metric-label">Authentic Media</div>
+      <div class="metric-value" style="color: var(--accent-emerald);">{{ stats.real_scans }}</div>
+    </div>
+  </div>
+
+  <div class="metric-card glass-panel">
+    <div class="metric-icon-box metric-icon-purple">
+      <i class="bi bi-speedometer2"></i>
+    </div>
+    <div class="metric-data">
+      <div class="metric-label">Mean Confidence</div>
+      <div class="metric-value">{{ stats.avg_confidence }}%</div>
+    </div>
+  </div>
+
+</div>
+
+<!-- Quick Actions & Engine Status Row -->
+<div style="display: grid; grid-template-columns: 2fr 1fr; gap: 24px; margin-bottom: 30px;">
+  
+  <!-- Quick Modality Scanners -->
+  <div class="glass-panel" style="padding: 26px;">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+      <div>
+        <h3 style="font-size: 17px; font-weight: 700;">Multi-Modal Forensic Engines</h3>
+        <p style="font-size: 13px; color: var(--text-muted);">Select inspection pipeline to evaluate digital media integrity</p>
+      </div>
+      <span class="badge" style="background: rgba(0, 242, 254, 0.1); color: var(--accent-cyan); border: 1px solid rgba(0, 242, 254, 0.3); padding: 5px 12px; border-radius: 99px; font-size: 11px;">
+        Pipeline Active
+      </span>
+    </div>
+
+    <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px;">
+      
+      <a href="{{ url_for('detect', mode='image') }}" style="text-decoration: none; color: inherit;">
+        <div class="glass-panel" style="padding: 20px; text-align: center; background: rgba(13, 17, 36, 0.6); transition: all 0.2s;" onmouseover="this.style.borderColor='var(--accent-cyan)'" onmouseout="this.style.borderColor='var(--border-subtle)'">
+          <div style="width: 50px; height: 50px; border-radius: 12px; background: rgba(0, 242, 254, 0.15); color: var(--accent-cyan); font-size: 24px; display: flex; align-items: center; justify-content: center; margin: 0 auto 14px;">
+            <i class="bi bi-image"></i>
+          </div>
+          <div style="font-weight: 700; font-size: 15px; margin-bottom: 4px;">Image Detector</div>
+          <div style="font-size: 12px; color: var(--text-muted);">Gabor Bank & FFT</div>
+          <div class="btn btn-outline-cyan btn-sm" style="margin-top: 14px; width: 100%; font-size: 12px;">Launch Image Scan</div>
+        </div>
+      </a>
+
+      <a href="{{ url_for('detect', mode='audio') }}" style="text-decoration: none; color: inherit;">
+        <div class="glass-panel" style="padding: 20px; text-align: center; background: rgba(13, 17, 36, 0.6); transition: all 0.2s;" onmouseover="this.style.borderColor='var(--accent-neon-violet)'" onmouseout="this.style.borderColor='var(--border-subtle)'">
+          <div style="width: 50px; height: 50px; border-radius: 12px; background: rgba(157, 78, 221, 0.15); color: var(--accent-neon-violet); font-size: 24px; display: flex; align-items: center; justify-content: center; margin: 0 auto 14px;">
+            <i class="bi bi-mic"></i>
+          </div>
+          <div style="font-weight: 700; font-size: 15px; margin-bottom: 4px;">Audio Detector</div>
+          <div style="font-size: 12px; color: var(--text-muted);">MFCCs & Pitch Jitter</div>
+          <div class="btn btn-sm" style="margin-top: 14px; width: 100%; font-size: 12px; background: transparent; color: var(--accent-neon-violet); border: 1px solid var(--accent-neon-violet);">Launch Audio Scan</div>
+        </div>
+      </a>
+
+      <a href="{{ url_for('detect', mode='video') }}" style="text-decoration: none; color: inherit;">
+        <div class="glass-panel" style="padding: 20px; text-align: center; background: rgba(13, 17, 36, 0.6); transition: all 0.2s;" onmouseover="this.style.borderColor='var(--accent-emerald)'" onmouseout="this.style.borderColor='var(--border-subtle)'">
+          <div style="width: 50px; height: 50px; border-radius: 12px; background: rgba(0, 230, 118, 0.15); color: var(--accent-emerald); font-size: 24px; display: flex; align-items: center; justify-content: center; margin: 0 auto 14px;">
+            <i class="bi bi-camera-video"></i>
+          </div>
+          <div style="font-weight: 700; font-size: 15px; margin-bottom: 4px;">Video Detector</div>
+          <div style="font-size: 12px; color: var(--text-muted);">Temporal Warp Jitter</div>
+          <div class="btn btn-sm" style="margin-top: 14px; width: 100%; font-size: 12px; background: transparent; color: var(--accent-emerald); border: 1px solid var(--accent-emerald);">Launch Video Scan</div>
+        </div>
+      </a>
+
+    </div>
+  </div>
+
+  <!-- Modality Breakdown Donut Chart -->
+  <div class="glass-panel" style="padding: 26px;">
+    <h3 style="font-size: 17px; font-weight: 700; margin-bottom: 6px;">Modality Ratio</h3>
+    <p style="font-size: 13px; color: var(--text-muted); margin-bottom: 18px;">Inspection distribution</p>
+
+    <div style="display: flex; align-items: center; justify-content: center; position: relative;">
+      <canvas id="modalityPieCanvas" width="160" height="160"
+        data-img="{{ stats.modalities.image }}"
+        data-aud="{{ stats.modalities.audio }}"
+        data-vdo="{{ stats.modalities.video }}">
+      </canvas>
+    </div>
+
+    <div style="display: flex; justify-content: space-around; margin-top: 18px; font-size: 12px;">
+      <div style="display: flex; align-items: center; gap: 6px;">
+        <span style="width: 10px; height: 10px; border-radius: 50%; background: var(--accent-cyan);"></span>
+        <span>Image ({{ stats.modalities.image }})</span>
+      </div>
+      <div style="display: flex; align-items: center; gap: 6px;">
+        <span style="width: 10px; height: 10px; border-radius: 50%; background: var(--accent-neon-violet);"></span>
+        <span>Audio ({{ stats.modalities.audio }})</span>
+      </div>
+      <div style="display: flex; align-items: center; gap: 6px;">
+        <span style="width: 10px; height: 10px; border-radius: 50%; background: var(--accent-emerald);"></span>
+        <span>Video ({{ stats.modalities.video }})</span>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- Engine Health & Architecture Telemetry -->
+<div class="glass-panel" style="padding: 24px; margin-bottom: 30px;">
+  <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
+    <h3 style="font-size: 16px; font-weight: 700;">Core Algorithmic Engines Health</h3>
+    <span class="mono-font" style="font-size: 12px; color: var(--text-muted);">Neural & Wavelet Subsystems</span>
+  </div>
+
+  <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px;">
+    
+    <div style="background: rgba(10, 14, 28, 0.6); padding: 14px 18px; border-radius: 10px; border: 1px solid var(--border-subtle);">
+      <div style="display: flex; justify-content: space-between; margin-bottom: 6px;">
+        <span style="font-size: 13px; font-weight: 600;">Gabor Wavelet Bank</span>
+        <span style="color: var(--accent-emerald); font-size: 12px;"><i class="bi bi-check-circle-fill"></i> Ready</span>
+      </div>
+      <div style="font-size: 11.5px; color: var(--text-muted);">16 Orientations (θ: 0 → π, k=11)</div>
+    </div>
+
+    <div style="background: rgba(10, 14, 28, 0.6); padding: 14px 18px; border-radius: 10px; border: 1px solid var(--border-subtle);">
+      <div style="display: flex; justify-content: space-between; margin-bottom: 6px;">
+        <span style="font-size: 13px; font-weight: 600;">2D FFT Frequency Engine</span>
+        <span style="color: var(--accent-emerald); font-size: 12px;"><i class="bi bi-check-circle-fill"></i> Ready</span>
+      </div>
+      <div style="font-size: 11.5px; color: var(--text-muted);">GAN Lattice Spike Detector</div>
+    </div>
+
+    <div style="background: rgba(10, 14, 28, 0.6); padding: 14px 18px; border-radius: 10px; border: 1px solid var(--border-subtle);">
+      <div style="display: flex; justify-content: space-between; margin-bottom: 6px;">
+        <span style="font-size: 13px; font-weight: 600;">Acoustic MFCC Analyzer</span>
+        <span style="color: var(--accent-emerald); font-size: 12px;"><i class="bi bi-check-circle-fill"></i> Ready</span>
+      </div>
+      <div style="font-size: 11.5px; color: var(--text-muted);">Pitch Jitter & Vocoder Profiler</div>
+    </div>
+
+    <div style="background: rgba(10, 14, 28, 0.6); padding: 14px 18px; border-radius: 10px; border: 1px solid var(--border-subtle);">
+      <div style="display: flex; justify-content: space-between; margin-bottom: 6px;">
+        <span style="font-size: 13px; font-weight: 600;">Temporal Frame Tracker</span>
+        <span style="color: var(--accent-emerald); font-size: 12px;"><i class="bi bi-check-circle-fill"></i> Ready</span>
+      </div>
+      <div style="font-size: 11.5px; color: var(--text-muted);">Inter-Frame MSE Variance Check</div>
+    </div>
+
+  </div>
+</div>
+
+<!-- Recent Scans Table -->
+<div class="glass-panel" style="padding: 26px;">
+  <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+    <div>
+      <h3 style="font-size: 17px; font-weight: 700;">Recent Forensic Verifications</h3>
+      <p style="font-size: 13px; color: var(--text-muted);">Last inspection logs registered in database</p>
+    </div>
+    <a href="{{ url_for('history') }}" class="btn btn-secondary btn-sm">
+      <i class="bi bi-list-ul"></i>
+      <span>View All Logs</span>
+    </a>
+  </div>
+
+  {% if stats.recent_scans %}
+  <div style="overflow-x: auto;">
+    <table class="metrics-table">
+      <thead>
+        <tr>
+          <th>Media Type</th>
+          <th>File Name</th>
+          <th>Verdict</th>
+          <th>Confidence</th>
+          <th>File Size</th>
+          <th>Timestamp</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for scan in stats.recent_scans %}
+        <tr>
+          <td>
+            {% if scan.media_type == 'image' %}
+              <span style="color: var(--accent-cyan); font-weight: 600;"><i class="bi bi-image"></i> IMAGE</span>
+            {% elif scan.media_type == 'audio' %}
+              <span style="color: var(--accent-neon-violet); font-weight: 600;"><i class="bi bi-mic"></i> AUDIO</span>
+            {% else %}
+              <span style="color: var(--accent-emerald); font-weight: 600;"><i class="bi bi-camera-video"></i> VIDEO</span>
+            {% endif %}
+          </td>
+          <td class="mono-font" style="max-width: 200px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">
+            {{ scan.filename }}
+          </td>
+          <td>
+            {% if scan.verdict == 'DEEPFAKE' %}
+              <span style="background: rgba(255, 0, 85, 0.15); color: var(--accent-rose); border: 1px solid rgba(255, 0, 85, 0.3); padding: 4px 10px; border-radius: 99px; font-size: 11px; font-weight: 700;">
+                <i class="bi bi-shield-x"></i> DEEPFAKE
+              </span>
+            {% else %}
+              <span style="background: rgba(0, 230, 118, 0.15); color: var(--accent-emerald); border: 1px solid rgba(0, 230, 118, 0.3); padding: 4px 10px; border-radius: 99px; font-size: 11px; font-weight: 700;">
+                <i class="bi bi-shield-check"></i> AUTHENTIC
+              </span>
+            {% endif %}
+          </td>
+          <td class="mono-font" style="font-weight: 700;">{{ scan.confidence }}%</td>
+          <td class="mono-font" style="color: var(--text-muted);">{{ scan.file_size }}</td>
+          <td style="color: var(--text-dim); font-size: 12px;">{{ scan.created_at }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div style="text-align: center; padding: 40px; color: var(--text-muted);">
+    <i class="bi bi-inbox" style="font-size: 38px; display: block; margin-bottom: 12px;"></i>
+    No scan history records found yet. Launch a new forensic scan to get started.
+    <div style="margin-top: 18px;">
+      <a href="{{ url_for('detect') }}" class="btn btn-primary btn-sm">Launch First Scan</a>
+    </div>
+  </div>
+  {% endif %}
+
+</div>
+{% endblock %}
